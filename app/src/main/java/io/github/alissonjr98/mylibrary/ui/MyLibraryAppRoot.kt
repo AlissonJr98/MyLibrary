@@ -44,6 +44,8 @@ import io.github.alissonjr98.mylibrary.ui.search.OnlineSearchScreen
 import io.github.alissonjr98.mylibrary.ui.search.OnlineSearchViewModel
 import io.github.alissonjr98.mylibrary.ui.shelf.ShelfScreen
 import io.github.alissonjr98.mylibrary.ui.shelf.ShelfViewModel
+import io.github.alissonjr98.mylibrary.ui.stats.StatsScreen
+import io.github.alissonjr98.mylibrary.ui.stats.StatsViewModel
 
 @Composable
 fun MyLibraryAppRoot() {
@@ -153,9 +155,14 @@ fun MyLibraryAppRoot() {
             }
 
             composable(Routes.STATS) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Estatísticas (Etapa 10)")
-                }
+                val vm: StatsViewModel = hiltViewModel()
+                val state by vm.uiState.collectAsStateWithLifecycle()
+                StatsScreen(
+                    state = state,
+                    onChangeYear = vm::changeYear,
+                    onToggleGenreScopeAll = vm::setGenreScopeAll,
+                    onSaveGoal = vm::saveGoal
+                )
             }
 
             composable(Routes.SETTINGS) {
