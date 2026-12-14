@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">My Library</string>
+    <string name="setup_welcome_title">Welcome to My Library</string>
+    <string name="setup_welcome_subtitle">Environment configured successfully!</string>
+    <string name="setup_channel_label">Channel: %1$s</string>
+    <string name="setup_version_label">Version: %1$s</string>
+</resources>
