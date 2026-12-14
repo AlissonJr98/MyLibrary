@@ -5,4 +5,18 @@
     <string name="setup_welcome_subtitle">Environment configured successfully!</string>
     <string name="setup_channel_label">Channel: %1$s</string>
     <string name="setup_version_label">Version: %1$s</string>
+
+    <string name="update_check_button">Check for updates</string>
+    <string name="update_up_to_date">You are already on the latest version.</string>
+    <string name="update_available_title">New version available (%1$s)</string>
+    <string name="update_no_changelog">General improvements and bug fixes.</string>
+    <string name="update_action_now">Update</string>
+    <string name="update_action_later">Later</string>
+    <string name="update_action_ignore">Ignore</string>
+    <string name="update_downloading_title">Downloading update…</string>
+    <string name="update_verifying_title">Verifying integrity (SHA-256)…</string>
+    <string name="update_permission_title">Permission required</string>
+    <string name="update_permission_message">To install updates directly, enable "Install unknown apps" for My Library in Android settings and try again.</string>
+    <string name="update_permission_action">Open settings</string>
+    <string name="update_error_title">Update error</string>
 </resources>

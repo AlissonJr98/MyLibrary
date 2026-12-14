@@ -16,6 +16,17 @@ val keyProperties = Properties().apply {
     }
 }
 
+val localPropertiesFile = rootProject.file("local.properties")
+val localProperties = Properties().apply {
+    if (localPropertiesFile.exists()) {
+        localPropertiesFile.inputStream().use { load(it) }
+    }
+}
+
+val googleBooksApiKey = System.getenv("GOOGLE_BOOKS_API_KEY")
+    ?: localProperties.getProperty("GOOGLE_BOOKS_API_KEY")
+    ?: ""
+
 val ciVersionName = providers.gradleProperty("versionName").orElse("0.1.0").get()
 val ciVersionCode = providers.gradleProperty("versionCode").orElse("1").get().toInt()
 
@@ -29,6 +40,7 @@ android {
         targetSdk = 36
         versionCode = ciVersionCode
         versionName = ciVersionName
+        buildConfigField("String", "GOOGLE_BOOKS_API_KEY", "\"$googleBooksApiKey\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -135,6 +147,8 @@ dependencies {
 
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.play.services.code.scanner)
+    "playImplementation"(libs.play.app.update.ktx)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

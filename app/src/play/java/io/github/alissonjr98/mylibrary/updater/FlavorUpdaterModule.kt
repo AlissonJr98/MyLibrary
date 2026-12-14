@@ -1,22 +1,17 @@
 package io.github.alissonjr98.mylibrary.updater
 
+import dagger.Binds
 import dagger.Module
-import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.github.alissonjr98.mylibrary.domain.updater.AppUpdater
 import javax.inject.Singleton
 
-private class PlayStubUpdater : AppUpdater {
-    override val channelName: String = "Google Play"
-    override val supportsManualCheck: Boolean = false
-}
-
 @Module
 @InstallIn(SingletonComponent::class)
-object FlavorUpdaterModule {
+abstract class FlavorUpdaterModule {
 
-    @Provides
+    @Binds
     @Singleton
-    fun provideAppUpdater(): AppUpdater = PlayStubUpdater()
+    abstract fun bindAppUpdater(impl: PlayAppUpdater): AppUpdater
 }
