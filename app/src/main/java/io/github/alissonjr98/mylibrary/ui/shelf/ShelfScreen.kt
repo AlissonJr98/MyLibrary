@@ -49,6 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -209,7 +210,11 @@ fun ShelfScreen(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    items(state.books, key = { it.id }) { book ->
+                    items(
+                        items = state.books,
+                        key = { it.id },
+                        contentType = { "book_card" }
+                    ) { book ->
                         BookListCard(
                             book = book,
                             onClick = { onBookClick(book.id) },
@@ -245,6 +250,7 @@ private fun BookListCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
+            .semantics(mergeDescendants = true) {}
             .clickable(onClick = onClick)
     ) {
         Row(
