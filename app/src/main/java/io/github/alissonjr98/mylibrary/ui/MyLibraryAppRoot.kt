@@ -1,20 +1,27 @@
 package io.github.alissonjr98.mylibrary.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -28,6 +35,8 @@ import androidx.navigation.navArgument
 import io.github.alissonjr98.mylibrary.ui.bookform.BookFormScreen
 import io.github.alissonjr98.mylibrary.ui.bookform.BookFormViewModel
 import io.github.alissonjr98.mylibrary.ui.navigation.Routes
+import io.github.alissonjr98.mylibrary.ui.search.OnlineSearchScreen
+import io.github.alissonjr98.mylibrary.ui.search.OnlineSearchViewModel
 import io.github.alissonjr98.mylibrary.ui.shelf.ShelfScreen
 import io.github.alissonjr98.mylibrary.ui.shelf.ShelfViewModel
 
@@ -38,6 +47,7 @@ fun MyLibraryAppRoot() {
     val currentRoute = backStackEntry?.destination?.route
 
     val bottomRoutes = setOf(Routes.SHELF, Routes.WISHLIST, Routes.STATS, Routes.SETTINGS)
+    var addDialogWishlist by remember { mutableStateOf<Boolean?>(null) }
 
     Scaffold(
         bottomBar = {
@@ -114,7 +124,7 @@ fun MyLibraryAppRoot() {
                     onAdvanceStatus = vm::advanceReadingStatus,
                     onDeleteBook = vm::deleteBook,
                     onUndoDelete = vm::undoDelete,
-                    onAddBookClick = { navController.navigate(Routes.bookForm(wishlist = false)) }
+                    onAddBookClick = { addDialogWishlist = false }
                 )
             }
 
@@ -132,7 +142,7 @@ fun MyLibraryAppRoot() {
                     onAdvanceStatus = vm::advanceReadingStatus,
                     onDeleteBook = vm::deleteBook,
                     onUndoDelete = vm::undoDelete,
-                    onAddBookClick = { navController.navigate(Routes.bookForm(wishlist = true)) }
+                    onAddBookClick = { addDialogWishlist = true }
                 )
             }
 
@@ -165,6 +175,62 @@ fun MyLibraryAppRoot() {
                     onNavigateBack = { navController.popBackStack() }
                 )
             }
+
+            composable(
+                route = Routes.ONLINE_SEARCH,
+                arguments = listOf(
+                    navArgument("wishlist") { type = NavType.BoolType; defaultValue = false },
+                    navArgument("query") { type = NavType.StringType; defaultValue = "" }
+                )
+            ) {
+                val vm: OnlineSearchViewModel = hiltViewModel()
+                val state by vm.uiState.collectAsStateWithLifecycle()
+                OnlineSearchScreen(
+                    state = state,
+                    onQueryChanged = vm::onQueryChanged,
+                    onTogglePortugueseOnly = vm::onTogglePortugueseOnly,
+                    onLoadMore = vm::loadMore,
+                    onAddResult = vm::addResult,
+                    onDismissDuplicate = vm::dismissDuplicate,
+                    onClearAddedMessage = vm::clearAddedMessage,
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
         }
+    }
+
+    addDialogWishlist?.let { wishlist ->
+        AlertDialog(
+            onDismissRequest = { addDialogWishlist = null },
+            title = { Text("Adicionar livro") },
+            text = {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    TextButton(
+                        onClick = {
+                            addDialogWishlist = null
+                            navController.navigate(Routes.onlineSearch(wishlist = wishlist))
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Buscar online (Google Books / Open Library)")
+                    }
+                    TextButton(
+                        onClick = {
+                            addDialogWishlist = null
+                            navController.navigate(Routes.bookForm(wishlist = wishlist))
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Cadastro manual")
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { addDialogWishlist = null }) {
+                    Text("Cancelar")
+                }
+            }
+        )
     }
 }
