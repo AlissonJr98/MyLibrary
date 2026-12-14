@@ -44,6 +44,8 @@ import io.github.alissonjr98.mylibrary.ui.prices.BookPricesViewModel
 import io.github.alissonjr98.mylibrary.ui.scanner.IsbnScannerHelper
 import io.github.alissonjr98.mylibrary.ui.search.OnlineSearchScreen
 import io.github.alissonjr98.mylibrary.ui.search.OnlineSearchViewModel
+import io.github.alissonjr98.mylibrary.ui.settings.SettingsScreen
+import io.github.alissonjr98.mylibrary.ui.settings.SettingsViewModel
 import io.github.alissonjr98.mylibrary.ui.shelf.ShelfScreen
 import io.github.alissonjr98.mylibrary.ui.shelf.ShelfViewModel
 import io.github.alissonjr98.mylibrary.ui.stats.StatsScreen
@@ -168,9 +170,8 @@ fun MyLibraryAppRoot() {
             }
 
             composable(Routes.SETTINGS) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Configurações (Etapa 12)")
-                }
+                val vm: SettingsViewModel = hiltViewModel()
+                SettingsScreen(viewModel = vm)
             }
 
             composable(
