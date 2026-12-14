@@ -36,6 +36,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import io.github.alissonjr98.mylibrary.ui.bookform.BookFormScreen
 import io.github.alissonjr98.mylibrary.ui.bookform.BookFormViewModel
+import io.github.alissonjr98.mylibrary.ui.detail.BookDetailScreen
+import io.github.alissonjr98.mylibrary.ui.detail.BookDetailViewModel
 import io.github.alissonjr98.mylibrary.ui.navigation.Routes
 import io.github.alissonjr98.mylibrary.ui.scanner.IsbnScannerHelper
 import io.github.alissonjr98.mylibrary.ui.search.OnlineSearchScreen
@@ -124,7 +126,7 @@ fun MyLibraryAppRoot() {
                     onSearchChanged = vm::onSearchQueryChanged,
                     onGenreSelected = vm::onGenreFilterSelected,
                     onSortSelected = vm::onSortSelected,
-                    onBookClick = { id -> navController.navigate(Routes.bookForm(bookId = id)) },
+                    onBookClick = { id -> navController.navigate(Routes.bookDetail(id)) },
                     onAdvanceStatus = vm::advanceReadingStatus,
                     onDeleteBook = vm::deleteBook,
                     onUndoDelete = vm::undoDelete,
@@ -142,7 +144,7 @@ fun MyLibraryAppRoot() {
                     onSearchChanged = vm::onSearchQueryChanged,
                     onGenreSelected = vm::onGenreFilterSelected,
                     onSortSelected = vm::onSortSelected,
-                    onBookClick = { id -> navController.navigate(Routes.bookForm(bookId = id)) },
+                    onBookClick = { id -> navController.navigate(Routes.bookDetail(id)) },
                     onAdvanceStatus = vm::advanceReadingStatus,
                     onDeleteBook = vm::deleteBook,
                     onUndoDelete = vm::undoDelete,
@@ -176,6 +178,29 @@ fun MyLibraryAppRoot() {
                     onUpdate = vm::updateState,
                     onSave = vm::save,
                     onDismissDuplicate = vm::dismissDuplicateWarning,
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(
+                route = Routes.BOOK_DETAIL,
+                arguments = listOf(navArgument("bookId") { type = NavType.LongType })
+            ) {
+                val vm: BookDetailViewModel = hiltViewModel()
+                val book by vm.book.collectAsStateWithLifecycle()
+                BookDetailScreen(
+                    book = book,
+                    todayIso = vm.todayIso(),
+                    onUpdateStatus = vm::updateStatus,
+                    onUpdateRating = vm::updateRating,
+                    onUpdateNotes = vm::updateNotes,
+                    onUpdateCurrentPage = vm::updateCurrentPage,
+                    onToggleOwned = vm::toggleOwned,
+                    onEditClick = { id -> navController.navigate(Routes.bookForm(bookId = id)) },
+                    onPricesClick = {
+                        Toast.makeText(context, "Tela de Preços será adicionada na Etapa 11", Toast.LENGTH_SHORT).show()
+                    },
+                    onDeleteClick = { vm.deleteBook { navController.popBackStack() } },
                     onNavigateBack = { navController.popBackStack() }
                 )
             }
