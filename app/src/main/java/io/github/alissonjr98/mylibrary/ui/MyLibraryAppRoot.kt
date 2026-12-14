@@ -1,5 +1,6 @@
 package io.github.alissonjr98.mylibrary.ui
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
@@ -35,6 +37,7 @@ import androidx.navigation.navArgument
 import io.github.alissonjr98.mylibrary.ui.bookform.BookFormScreen
 import io.github.alissonjr98.mylibrary.ui.bookform.BookFormViewModel
 import io.github.alissonjr98.mylibrary.ui.navigation.Routes
+import io.github.alissonjr98.mylibrary.ui.scanner.IsbnScannerHelper
 import io.github.alissonjr98.mylibrary.ui.search.OnlineSearchScreen
 import io.github.alissonjr98.mylibrary.ui.search.OnlineSearchViewModel
 import io.github.alissonjr98.mylibrary.ui.shelf.ShelfScreen
@@ -42,6 +45,7 @@ import io.github.alissonjr98.mylibrary.ui.shelf.ShelfViewModel
 
 @Composable
 fun MyLibraryAppRoot() {
+    val context = LocalContext.current
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -213,6 +217,25 @@ fun MyLibraryAppRoot() {
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("Buscar online (Google Books / Open Library)")
+                    }
+                    TextButton(
+                        onClick = {
+                            addDialogWishlist = null
+                            IsbnScannerHelper.scanIsbn(
+                                context = context,
+                                onScanned = { isbn ->
+                                    navController.navigate(
+                                        Routes.onlineSearch(wishlist = wishlist, query = isbn)
+                                    )
+                                },
+                                onError = { msg ->
+                                    Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                                }
+                            )
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Escanear ISBN (câmera)")
                     }
                     TextButton(
                         onClick = {
