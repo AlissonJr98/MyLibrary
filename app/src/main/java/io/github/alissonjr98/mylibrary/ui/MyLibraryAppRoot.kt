@@ -39,6 +39,8 @@ import io.github.alissonjr98.mylibrary.ui.bookform.BookFormViewModel
 import io.github.alissonjr98.mylibrary.ui.detail.BookDetailScreen
 import io.github.alissonjr98.mylibrary.ui.detail.BookDetailViewModel
 import io.github.alissonjr98.mylibrary.ui.navigation.Routes
+import io.github.alissonjr98.mylibrary.ui.prices.BookPricesScreen
+import io.github.alissonjr98.mylibrary.ui.prices.BookPricesViewModel
 import io.github.alissonjr98.mylibrary.ui.scanner.IsbnScannerHelper
 import io.github.alissonjr98.mylibrary.ui.search.OnlineSearchScreen
 import io.github.alissonjr98.mylibrary.ui.search.OnlineSearchViewModel
@@ -204,10 +206,23 @@ fun MyLibraryAppRoot() {
                     onUpdateCurrentPage = vm::updateCurrentPage,
                     onToggleOwned = vm::toggleOwned,
                     onEditClick = { id -> navController.navigate(Routes.bookForm(bookId = id)) },
-                    onPricesClick = {
-                        Toast.makeText(context, "Tela de Preços será adicionada na Etapa 11", Toast.LENGTH_SHORT).show()
-                    },
+                    onPricesClick = { id -> navController.navigate(Routes.bookPrices(id)) },
                     onDeleteClick = { vm.deleteBook { navController.popBackStack() } },
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(
+                route = Routes.BOOK_PRICES,
+                arguments = listOf(navArgument("bookId") { type = NavType.LongType })
+            ) {
+                val vm: BookPricesViewModel = hiltViewModel()
+                val state by vm.uiState.collectAsStateWithLifecycle()
+                BookPricesScreen(
+                    state = state,
+                    onAddPrice = vm::addPrice,
+                    onUpdateTargetPrice = vm::updateTargetPrice,
+                    onDeletePrice = vm::deletePrice,
                     onNavigateBack = { navController.popBackStack() }
                 )
             }
